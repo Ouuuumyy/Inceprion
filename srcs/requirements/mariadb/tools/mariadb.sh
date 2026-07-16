@@ -12,11 +12,20 @@ until mariadb-admin ping --silent; do
     sleep 1
 done
 
-if ! mariadb -e "SHOW DATABASES;" | grep -q "^${MYSQL_DATABASE}$"; then
+echo "Ping succeeded"
+
+echo "Socket:"
+ls -l /run/mysqld/
+
+echo "Client defaults:"
+mariadb --print-defaults
+
+echo "Testing SHOW DATABASES..."
+if ! mariadb --socket=/run/mysqld/mysqld.sock -uroot -e "SHOW DATABASES;" | grep -q "^${MYSQL_DATABASE}$"; then
 
     echo "Initializing MariaDB..."
     
-    mariadb  << EOF
+    mariadb --socket=/run/mysqld/mysqld.sock  << EOF
     --ALTER USER 'root'@'localhost'
     --IDENTIFIED BY '${MYSQL_ROOT_PASSWORD}';
     
@@ -31,7 +40,7 @@ if ! mariadb -e "SHOW DATABASES;" | grep -q "^${MYSQL_DATABASE}$"; then
 EOF
 fi
 
-mariadb-admin -u root shutdown
+mariadb-admin shutdown
 
 wait "$PID"
 
