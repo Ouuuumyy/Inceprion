@@ -14,6 +14,18 @@ services:
       - .env
     depends_on:
       - mariadb
+    volumes:
+      - wordpress_data:/var/www/html
+  nginx:
+    build: ./requirements/nginx
+    container_name: nginx
+    env_file:
+      - .env
+    depends_on:
+      - wordpress
+    volumes:
+      - wordpress_data:/var/www/html
 
 volumes:
   mariadb_data:
+  wordpress_data:
